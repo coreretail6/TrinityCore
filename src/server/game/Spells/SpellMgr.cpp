@@ -3358,7 +3358,7 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
     }
 
 // Dragonriding flight style auras - applied fresh on login, do not save
-    for (uint32 spellId : { 404464u, 372773u })
+    for (uint32 spellId : { 404464u, 404468u, 372773u })
         for (SpellInfo const& spellInfo : _GetSpellInfo(spellId))
             const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
 
