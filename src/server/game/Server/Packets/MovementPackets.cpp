@@ -1266,4 +1266,13 @@ WorldPacket const* MoveUpdateSetGravityModifier::Write()
 
     return &_worldPacket;
 }
+WorldPacket const* MoveAddImpulse::Write()
+{
+    _worldPacket << MoverGUID;
+    _worldPacket << uint32(SequenceIndex);
+    _worldPacket << Direction;
+
+    return &_worldPacket;
+}
+
 }

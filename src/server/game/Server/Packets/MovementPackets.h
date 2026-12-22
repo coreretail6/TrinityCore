@@ -244,6 +244,16 @@ namespace WorldPackets
             float SpeedMax = 1.0f;
         };
 
+        class MoveAddImpulse final : public ServerPacket
+        {
+        public:
+            MoveAddImpulse() : ServerPacket(SMSG_MOVE_ADD_IMPULSE, 16 + 4 + 4 * 3) { }
+            WorldPacket const* Write() override;
+            ObjectGuid MoverGUID;
+            uint32 SequenceIndex = 0;
+            TaggedPosition<Position::XYZ> Direction;
+        };
+
         class MoveSplineSetFlag final : public ServerPacket
         {
         public:
