@@ -7738,11 +7738,11 @@ void Player::DuelComplete(DuelCompleteType type)
     if (type != DUEL_INTERRUPTED)
     {
         WorldPackets::Duel::DuelWinner duelWinner;
-        duelWinner.BeatenName = (type == DUEL_WON ? opponent : this)->GetName();
-        duelWinner.WinnerName = (type == DUEL_WON ? this : opponent)->GetName();
-        duelWinner.BeatenVirtualRealmAddress = (type == DUEL_WON ? opponent : this)->m_playerData->VirtualPlayerRealm;
-        duelWinner.WinnerVirtualRealmAddress = (type == DUEL_WON ? this : opponent)->m_playerData->VirtualPlayerRealm;
-        duelWinner.Fled = type != DUEL_WON;
+        duelWinner.BeatenName = GetName();
+        duelWinner.WinnerName = opponent->GetName();
+        duelWinner.BeatenVirtualRealmAddress = m_playerData->VirtualPlayerRealm;
+        duelWinner.WinnerVirtualRealmAddress = opponent->m_playerData->VirtualPlayerRealm;
+        duelWinner.Fled = type == DUEL_FLED;
 
         SendMessageToSet(duelWinner.Write(), true);
     }
@@ -25175,6 +25175,12 @@ void Player::SendInitialPacketsAfterAddToMap()
     if (HasAuraType(SPELL_AURA_DISABLE_INERTIA))
         setCompoundState.StateChanges.emplace_back(SMSG_MOVE_DISABLE_INERTIA, m_movementCounter++);
 
+    if (Vehicle const* vehicleKit = GetVehicleKit())
+    {
+        WorldPackets::Movement::MoveStateChange& stateChange = setCompoundState.StateChanges.emplace_back(SMSG_MOVE_SET_VEHICLE_REC_ID, m_movementCounter++);
+        stateChange.VehicleRecID = vehicleKit->GetVehicleInfo()->ID;
+    }
+
     if (!setCompoundState.StateChanges.empty())
     {
         setCompoundState.MoverGUID = GetGUID();
@@ -30176,12 +30182,6 @@ void Player::SendMovementSetCollisionHeight(float height, WorldPackets::Movement
     setCollisionHeight.ScaleDuration = m_unitData->ScaleDuration;
     setCollisionHeight.Reason = reason;
     SendDirectMessage(setCollisionHeight.Write());
-
-    WorldPackets::Movement::MoveUpdateCollisionHeight updateCollisionHeight;
-    updateCollisionHeight.Status = &m_movementInfo;
-    updateCollisionHeight.Height = height;
-    updateCollisionHeight.Scale = GetObjectScale();
-    SendMessageToSet(updateCollisionHeight.Write(), false);
 }
 
 void Player::SendPlayerChoice(ObjectGuid sender, int32 choiceId)
