@@ -1316,10 +1316,10 @@ std::array<SpellEffectInfo::StaticData, TOTAL_SPELL_EFFECTS> SpellEffectInfo::_d
     {EFFECT_IMPLICIT_TARGET_NONE,     TARGET_OBJECT_TYPE_NONE}, // 354 SPELL_EFFECT_SET_NEIGHBORHOOD_INITIATIVE
     {EFFECT_IMPLICIT_TARGET_NONE,     TARGET_OBJECT_TYPE_NONE}, // 355 SPELL_EFFECT_LEARN_HOUSE_TYPE
     {EFFECT_IMPLICIT_TARGET_NONE,     TARGET_OBJECT_TYPE_NONE}, // 356 SPELL_EFFECT_356
-    {EFFECT_IMPLICIT_TARGET_EXPLICIT, TARGET_OBJECT_TYPE_ITEM}, // 357 SPELL_EFFECT_357
-    {EFFECT_IMPLICIT_TARGET_EXPLICIT, TARGET_OBJECT_TYPE_ITEM}, // 358 SPELL_EFFECT_358
-    {EFFECT_IMPLICIT_TARGET_EXPLICIT, TARGET_OBJECT_TYPE_ITEM}, // 359 SPELL_EFFECT_359
-    {EFFECT_IMPLICIT_TARGET_NONE,     TARGET_OBJECT_TYPE_NONE}, // 360 SPELL_EFFECT_360
+    {EFFECT_IMPLICIT_TARGET_EXPLICIT, TARGET_OBJECT_TYPE_ITEM}, // 357 SPELL_EFFECT_MATCH_ITEM_CONDITION_1
+    {EFFECT_IMPLICIT_TARGET_EXPLICIT, TARGET_OBJECT_TYPE_ITEM}, // 358 SPELL_EFFECT_MATCH_ITEM_CONDITION_2
+    {EFFECT_IMPLICIT_TARGET_EXPLICIT, TARGET_OBJECT_TYPE_ITEM}, // 359 SPELL_EFFECT_MATCH_ITEM_CONDITION_3
+    {EFFECT_IMPLICIT_TARGET_EXPLICIT, TARGET_OBJECT_TYPE_ITEM}, // 360 SPELL_EFFECT_ENCHANT_ITEM_IMBUE
 } };
 
 SpellInfo::SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty, SpellInfoLoadHelper const& data)
@@ -1437,6 +1437,7 @@ SpellInfo::SpellInfo(SpellNameEntry const* spellName, ::Difficulty difficulty, S
         StartRecoveryCategory = _categories->StartRecoveryCategory;
         DmgClass = _categories->DefenseType;
         PreventionType = _categories->PreventionType;
+        DiminishTypeMask = _categories->DiminishType;
         ChargeCategoryId = _categories->ChargeCategory;
     }
 
@@ -3020,6 +3021,23 @@ void SpellInfo::_LoadSpellDiminishInfo()
     {
         if (IsPositive())
             return DIMINISHING_NONE;
+
+        // DiminishType is a mask of SpellDiminish.db2 ids, bit 0 is id 1
+        static constexpr std::array<DiminishingGroup, 8> SpellDiminishGroups =
+        {
+            DIMINISHING_ROOT,
+            DIMINISHING_TAUNT,
+            DIMINISHING_STUN,
+            DIMINISHING_AOE_KNOCKBACK,
+            DIMINISHING_INCAPACITATE,
+            DIMINISHING_DISORIENT,
+            DIMINISHING_SILENCE,
+            DIMINISHING_DISARM
+        };
+
+        for (std::size_t i = 0; i < SpellDiminishGroups.size(); ++i)
+            if (DiminishTypeMask & (1u << i))
+                return SpellDiminishGroups[i];
 
         if (HasAura(SPELL_AURA_MOD_TAUNT))
             return DIMINISHING_TAUNT;

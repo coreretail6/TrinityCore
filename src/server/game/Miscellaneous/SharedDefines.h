@@ -1010,7 +1010,7 @@ enum SpellAttr15 : uint32
     SPELL_ATTR15_UNK19                           = 0x00080000, // TITLE Unknown attribute 19@Attr15
     SPELL_ATTR15_UNK20                           = 0x00100000, // TITLE Unknown attribute 20@Attr15
     SPELL_ATTR15_UNK21                           = 0x00200000, // TITLE Unknown attribute 21@Attr15
-    SPELL_ATTR15_UNK22                           = 0x00400000, // TITLE Unknown attribute 22@Attr15
+    SPELL_ATTR15_AVOIDABLE                                          = 0x00400000, // TITLE Avoidable (client only) DESCRIPTION Damage is marked avoidable in client damage events
     SPELL_ATTR15_UNK23                           = 0x00800000, // TITLE Unknown attribute 23@Attr15
     SPELL_ATTR15_UNK24                           = 0x01000000, // TITLE Unknown attribute 24@Attr15
     SPELL_ATTR15_UNK25                           = 0x02000000, // TITLE Unknown attribute 25@Attr15
@@ -1700,10 +1700,10 @@ enum SpellEffects
     SPELL_EFFECT_SET_NEIGHBORHOOD_INITIATIVE        = 354, // MiscValue[0] = NeighborhoodInitiative
     SPELL_EFFECT_LEARN_HOUSE_TYPE                   = 355, // MiscValue[0] = HouseExteriorWmoData
     SPELL_EFFECT_356                                = 356,
-    SPELL_EFFECT_357                                = 357, // MiscValue[0] = ItemBonusList
-    SPELL_EFFECT_358                                = 358, // MiscValue[0] = ItemBonusList
-    SPELL_EFFECT_359                                = 359,
-    SPELL_EFFECT_360                                = 360,
+    SPELL_EFFECT_MATCH_ITEM_CONDITION_1             = 357, // MiscValue[0] = ItemCondition, MiscValue[1] = ItemBonusList | this effect doesnt do anything, its a cast requirement | item must match condition and not have bonus list
+    SPELL_EFFECT_MATCH_ITEM_CONDITION_2             = 358, // MiscValue[0] = ItemCondition, MiscValue[1] = ItemBonusList | this effect doesnt do anything, its a cast requirement | item must match condition and have bonus list
+    SPELL_EFFECT_MATCH_ITEM_CONDITION_3             = 359, // MiscValue[0] = ItemCondition | this effect doesnt do anything, its a cast requirement | item must match condition
+    SPELL_EFFECT_ENCHANT_ITEM_IMBUE                 = 360,
     TOTAL_SPELL_EFFECTS
 };
 
@@ -5555,7 +5555,7 @@ enum QuestType
     QUEST_TYPE_TASK_IN_PROGRESS     = 5
 };
 
-// QuestInfo.db2 (12.0.7.68367)
+// QuestInfo.db2 (12.1.7.71586)
 enum QuestInfo
 {
     QUEST_INFO_GROUP                                = 1,
@@ -5640,7 +5640,8 @@ enum QuestInfo
     QUEST_INFO_IMPORTANT_QUEST_NO_ABANDON           = 292,
     QUEST_INFO_PREY_WORLD_QUEST                     = 295,
     QUEST_INFO_WORLD_QUEST_SHORT_DURATION           = 296,
-    QUEST_INFO_IMPORTANT_QUEST_RAID                 = 297
+    QUEST_INFO_IMPORTANT_QUEST_RAID                 = 297,
+    QUEST_INFO_LAIR_WORLD_QUEST                     = 298
 };
 
 // QuestSort.db2 (12.0.7.68367)
@@ -6664,6 +6665,7 @@ enum DiminishingGroup : uint16
     DIMINISHING_AOE_KNOCKBACK    = 6,
     DIMINISHING_TAUNT            = 7,
     DIMINISHING_LIMITONLY        = 8,
+    DIMINISHING_DISARM           = 9,
 
     DIMINISHING_MAX
 };
